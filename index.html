@@ -155,8 +155,6 @@ textarea{resize:vertical;min-height:80px}
 .alt textarea{border:0;border-top:1px solid var(--line);border-radius:0;min-height:72px}
 .layer{border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--c) 4%,var(--surface))}
 .layer h3{color:color-mix(in srgb,var(--c) 80%,var(--ink))}
-.loadbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border-radius:12px;padding:12px 16px}
-.loadbar p{flex:1;font-weight:700}
 
 /* scaffolds */
 .ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -265,10 +263,9 @@ details.ref .promptbox{border:0;border-top:1px solid var(--line);border-radius:0
   </div>
 
   <p class="nowyou">עכשיו אתם</p>
-  <div class="loadbar" id="foundBar" hidden><p>מצאנו בדפדפן הזה את המסלול שבניתם בשיעור 4.</p><button class="btn small primary" id="loadFound">טעינת המסלול</button></div>
   <div class="block">
    <label class="lbl" for="pasted">הדביקו את המסלול שהעתקתם בשיעור 4</label>
-   <p class="hint">הדביקו את הטקסט מהמסמך שהגשתם, ולחצו ״מילוי אוטומטי״. אפשר גם למלא או לתקן את השדות שלמטה ידנית.</p>
+   <p class="hint">העתיקו את המסלול מהמסמך שהגשתם במשימה של שיעור 4, הדביקו אותו כאן ולחצו ״מילוי אוטומטי״. אפשר גם למלא או לתקן את השדות שלמטה ידנית.</p>
    <textarea id="pasted" maxlength="8000" style="min-height:110px" placeholder="שלד מסלול הלמידה שלי…"></textarea>
    <div class="row-btns"><button class="btn primary small" id="parseBtn">מילוי אוטומטי מהטקסט</button><button class="btn small" id="exampleBtn">אין לי מסלול: טעינת הדוגמה מהיסטוריה</button></div>
    <p class="fb" id="parseFb" hidden aria-live="polite"></p>
@@ -451,7 +448,7 @@ details.ref .promptbox{border:0;border-top:1px solid var(--line);border-radius:0
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tr=s=>String(s||'').trim();
-const KEY='bdd-shiur5-v1',KEY4='mmm-shiur4-v1',N=5;
+const KEY='bdd-shiur5-v1',N=5;
 const STEP_TITLES=['טוענים את המסלול','מוסיפים בחירה','תמיכה מדורגת','אתגר להעמקה','בודקים ומגישים'];
 
 /* briefing content */
@@ -630,12 +627,6 @@ function parsePath(txt){
  return p}
 $('#parseBtn').addEventListener('click',()=>{if(!tr(S.pasted)){toast('הדביקו קודם את המסלול');$('#pasted').focus();return}applyPath(parsePath(S.pasted),'המסלול נטען מהטקסט.')});
 $('#exampleBtn').addEventListener('click',()=>applyPath(JSON.parse(JSON.stringify(EXAMPLE)),'הדוגמה נטענה.'));
-let found=null;
-try{const d4=JSON.parse(localStorage.getItem(KEY4)||'null');if(d4&&typeof d4==='object'&&(tr(d4.goalContent)||tr(d4.topic))){
- found={subject:d4.subject||'',grade:(d4.grade>=0&&d4.grade<3)?d4.grade:null,topic:d4.topic||'',goal:d4.goalContent||'',
-  stages:Array.isArray(d4.stages)?d4.stages.map(s=>({name:String(s&&s.name||''),doing:String(s&&s.doing||'')})):[],crits:Array.isArray(d4.crits)?d4.crits.map(tr).filter(Boolean):[]}}}catch(e){}
-$('#foundBar').hidden=!found;
-$('#loadFound').addEventListener('click',()=>{if(found)applyPath(JSON.parse(JSON.stringify(found)),'המסלול משיעור 4 נטען.')});
 
 /* step 2 */
 const renderSort=sortBind('sort',SORT,SORT_LBL,'sort','so',all=>{$('#sortDone').hidden=!all});
